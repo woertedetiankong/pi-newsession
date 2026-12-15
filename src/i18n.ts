@@ -27,6 +27,8 @@ const zh = {
   noTitle: "模型没有返回标题",
   cancelled: "已取消",
   modelFailed: "模型请求失败",
+  modelFailedDetail: (detail: string) => `模型请求失败：${detail}`,
+  modelTruncated: "模型输出达到长度上限，未完成整理，请换用其他模型后重试",
   // Transcript notes
   compacted: "上下文已压缩",
   branchReturn: "从其他分支返回",
@@ -77,6 +79,8 @@ const en: Messages = {
   noTitle: "The model did not return a title",
   cancelled: "Cancelled",
   modelFailed: "The model request failed",
+  modelFailedDetail: (detail: string) => `Model request failed: ${detail}`,
+  modelTruncated: "Model output reached its length limit. Try another model and retry.",
   compacted: "Context compacted",
   branchReturn: "Returned from another branch",
   pluginMessage: "Extension message",

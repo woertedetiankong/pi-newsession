@@ -43,7 +43,9 @@ export async function organizeOne(ctx: ModelContext, record: SessionRecord, exis
     systemPrompt: lang === "en" ? SYSTEM.replace("无法判断时用中文", "无法判断时用英文") : SYSTEM,
     messages: [{ role: "user", content: [{ type: "text", text: promptFor(record, existingTags) }], timestamp: Date.now() }],
   }, { signal, maxTokens: 400 });
-  if (response.stopReason === "error" || response.stopReason === "aborted") throw new LocalizedError(response.stopReason === "aborted" ? "cancelled" : "modelFailed");
+  if (response.stopReason === "aborted") throw new LocalizedError("cancelled");
+  if (response.stopReason === "error") throw new LocalizedError("modelFailedDetail", [response.errorMessage || "Unknown error"]);
+  if (response.stopReason === "length") throw new LocalizedError("modelTruncated");
   return parseOrganized(response.content.filter(b => b.type === "text").map(b => (b as { text: string }).text).join("\n"));
 }
 

@@ -97,6 +97,18 @@ test("organizeOne sends the conversation to the current model", async () => {
   await assert.rejects(organizeOne({ model: undefined } as any, r, [], new AbortController().signal), /没有选择模型/);
 });
 
+test("organizeOne preserves provider errors and rejects truncated output", async () => {
+  const record = parseSession("/x", sessionFile("s", "/w", [["user", "fix scroll"]]), new Date(0))!;
+  const response: any = { stopReason: "error", errorMessage: "402 Insufficient Balance", content: [] };
+  const ctx = { model: { id: "m" }, modelRegistry: { complete: async () => response } } as any;
+  await assert.rejects(organizeOne(ctx, record, [], new AbortController().signal), /402 Insufficient Balance/);
+  response.stopReason = "length";
+  response.content = [{ type: "text", text: '{"title":"partial"}' }];
+  await assert.rejects(organizeOne(ctx, record, [], new AbortController().signal), /长度上限/);
+  response.stopReason = "aborted";
+  await assert.rejects(organizeOne(ctx, record, [], new AbortController().signal), /已取消/);
+});
+
 test("organizer runs jobs in order, counts failures and cancels", async () => {
   const ran: string[] = [];
   const org = new Organizer(async id => { await delay(5); ran.push(id); if (id === "bad") throw new Error("boom"); });
